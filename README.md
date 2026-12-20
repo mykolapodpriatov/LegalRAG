@@ -61,11 +61,14 @@ Documents are loaded through a `DocumentParser`. The default is the directory
 reader in `src/ingestion.py`. unstructured.io and LlamaParse are not in
 `requirements.txt`.
 
+Faithfulness is scored through `src/judge.py`. CI uses a fake judge that
+returns a fixed score and a JSON cache whose key includes the resolved model
+id. That path does not call a network.
+
 ## Roadmap (planned)
 - Legal entity extraction
 - Richer document parsing behind that parser seam
-- Automated quality evaluation with an LLM judge (faithfulness, answer
-  relevance) on top of the retrieval measurement above
+- A live LLM judge for faithfulness and answer relevance, behind the seam above
 
 ## Setup
 ```bash

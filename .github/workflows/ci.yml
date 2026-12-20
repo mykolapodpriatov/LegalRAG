@@ -37,5 +37,10 @@ jobs:
       # load time; pin below it until a compatible llama-index release ships.
       - name: Install minimal test deps
         run: pip install pytest llama-index-core llama-index-vector-stores-qdrant "qdrant-client<1.19"
+      # Newer NLTK refuses LlamaIndex's bundled cache when site-packages is
+      # group-writable, which the GitHub runner is. SentenceSplitter needs
+      # stopwords and punkt_tab from a private directory instead.
+      - name: Install NLTK data
+        run: python -c "import nltk; nltk.download('stopwords'); nltk.download('punkt_tab')"
       - name: Run tests
         run: pytest -q

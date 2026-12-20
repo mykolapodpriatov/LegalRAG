@@ -4,6 +4,8 @@ import qdrant_client
 from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 
+from src.normalize import DefaultTermNormalizer
+
 
 def _cache_resource(**kwargs):
     """Return Streamlit's ``cache_resource`` decorator when available.
@@ -137,3 +139,14 @@ def load_index(embed_model=None, persist_path=None, collection_name="legal_docs"
     client = qdrant_client.QdrantClient(path=persist_path)
     vector_store = QdrantVectorStore(client=client, collection_name=collection_name)
     return VectorStoreIndex.from_vector_store(vector_store, embed_model=embed_model)
+
+
+def prepare_query(text, normalizer=None):
+    """Return the retrieval form of a query.
+
+    ``normalizer`` is any object with ``normalize(text) -> str``. The default
+    casefolds and strips punctuation. Tests pass a mapping double here and
+    never load an embedding model. This does not embed the query.
+    """
+    chosen = DefaultTermNormalizer() if normalizer is None else normalizer
+    return chosen.normalize(text)

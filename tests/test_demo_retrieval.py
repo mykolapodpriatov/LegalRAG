@@ -10,11 +10,27 @@ from scripts.demo_retrieval import main
 
 
 def test_demo_returns_at_least_one_hit() -> None:
-    """The demo retrieves at least one passage from the hardcoded corpus."""
+    """The built-in query on the mock embedder returns at least one passage."""
     results = main()
 
     assert len(results) >= 1
     assert results[0].node.text
+
+
+def test_an_empty_top_k_exits_nonzero(monkeypatch) -> None:
+    """The script fails when the sample query comes back with no passages."""
+    import scripts.demo_retrieval as demo
+
+    class _Retriever:
+        def retrieve(self, query: str) -> list:
+            return []
+
+    class _Index:
+        def as_retriever(self, similarity_top_k: int) -> _Retriever:
+            return _Retriever()
+
+    monkeypatch.setattr(demo, "build_index", lambda *args, **kwargs: _Index())
+    assert demo.run() == 1
 
 
 def test_demo_respects_top_k() -> None:

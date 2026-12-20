@@ -54,8 +54,11 @@ The metric arithmetic lives in `src/evaluation.py`, free of LlamaIndex and of
 any embedder, so it is tested against hand-computed values rather than against
 whatever a model happened to do that day.
 
+Term normalization is offline in `src/normalize.py` (casefold and strip
+punctuation, or a caller-supplied map). CI does not download Legal-BERT.
+
 ## Roadmap (planned)
-- Legal entity extraction / term normalization (e.g. Legal-BERT)
+- Legal entity extraction
 - Richer document parsing (unstructured.io / LlamaParse)
 - Automated quality evaluation with an LLM judge (faithfulness, answer
   relevance) on top of the retrieval measurement above

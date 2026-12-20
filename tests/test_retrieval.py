@@ -9,7 +9,8 @@ proving the module is importable and usable in a minimal environment.
 from llama_index.core.embeddings import MockEmbedding
 from llama_index.core.schema import TextNode
 
-from src.retrieval import build_index
+from src.normalize import MappingTermNormalizer
+from src.retrieval import build_index, prepare_query
 
 EMBED_DIM = 32
 
@@ -40,6 +41,18 @@ def test_build_index_with_injected_mock_embedding() -> None:
     index = build_index(_make_nodes(), embed_model=embed_model)
 
     assert index is not None
+
+
+def test_prepare_query_runs_the_mapping_double_without_a_model() -> None:
+    """The retrieval seam accepts a term map and does not load a model."""
+    import sys
+
+    doubled = MappingTermNormalizer({"tenant": "lessee"})
+    assert prepare_query("Tenant,", doubled) == "lessee"
+    assert prepare_query("Hello, world!") == "hello world"
+    assert "torch" not in sys.modules
+    assert "transformers" not in sys.modules
+    assert "streamlit" not in sys.modules
 
 
 def test_retriever_returns_a_node() -> None:

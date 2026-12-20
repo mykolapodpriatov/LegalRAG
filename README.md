@@ -24,7 +24,8 @@ commentaries) and answers questions with references back to the source text.
 Changing the embedding model, the chunk size or `similarity_top_k` used to
 produce no number at all, so there was no way to know whether a change helped.
 `scripts/demo_retrieval.py` prints passages for a human to eyeball, which is a
-smoke test rather than a measurement.
+smoke test rather than a measurement. An empty top-k for that sample query
+exits non-zero.
 
 ```bash
 python -m scripts.evaluate_retrieval

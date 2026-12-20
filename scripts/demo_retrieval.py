@@ -71,5 +71,14 @@ def main(query: str = DEFAULT_QUERY, top_k: int = 3) -> list:
     return results
 
 
+def run(query: str = DEFAULT_QUERY, top_k: int = 3) -> int:
+    """Run the demo. Return 1 when the built-in query has an empty top-k."""
+    results = main(query, top_k)
+    if not results:
+        print("No passages returned for the sample query.", file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run())

@@ -5,7 +5,7 @@ from src.ingestion import load_documents, chunk_documents
 from src.retrieval import build_index, collection_is_populated, load_index
 from src.generation import get_query_engine, generate_response
 from src.formatting import format_source_nodes
-from src.history import DEFAULT_HISTORY_CAP, push_history
+from src.history import DEFAULT_HISTORY_CAP, push_history, shown_answer
 
 st.set_page_config(page_title="LegalRAG", layout="wide")
 
@@ -123,11 +123,12 @@ if st.button("Submit"):
         with st.spinner("Generating answer..."):
             try:
                 response = generate_response(st.session_state.query_engine, query)
-                entry = {
-                    "query": query,
-                    "answer": response.response,
-                    "sources": response.source_nodes,
-                }
+                entry = shown_answer(
+                    st.session_state.selected_history,
+                    query=query,
+                    answer=str(getattr(response, "response", "") or ""),
+                    sources=getattr(response, "source_nodes", None) or [],
+                )
                 st.session_state.history = push_history(
                     st.session_state.history, entry, cap=DEFAULT_HISTORY_CAP
                 )
@@ -139,6 +140,8 @@ if st.button("Submit"):
 if st.session_state.selected_history is not None:
     entry = st.session_state.selected_history
     st.markdown("### Answer")
+    if entry.get("retrieval_empty"):
+        st.caption("Retrieval returned no passages. The previous answer is still shown.")
     st.write(entry["answer"])
     st.markdown("### Sources")
     for citation in format_source_nodes(entry["sources"]):

@@ -4,7 +4,7 @@
 network — so the eviction contract can be checked in isolation.
 """
 
-from src.history import DEFAULT_HISTORY_CAP, push_history
+from src.history import DEFAULT_HISTORY_CAP, push_history, shown_answer
 
 
 def test_push_history_appends_without_mutating_input() -> None:
@@ -47,3 +47,44 @@ def test_push_history_under_cap_keeps_all() -> None:
     result = push_history(history, {"query": "c"}, cap=20)
 
     assert result == [{"query": "a"}, {"query": "b"}, {"query": "c"}]
+
+
+def test_empty_retrieval_turn_keeps_the_previous_answer() -> None:
+    """No passages: the shown answer stays, and the turn is flagged."""
+    previous = {
+        "query": "What notice must a tenant give?",
+        "answer": "The tenant must give thirty days notice.",
+        "sources": ["lease-12"],
+    }
+
+    result = shown_answer(
+        previous,
+        query="And what about the deposit?",
+        answer="",
+        sources=[],
+    )
+
+    assert result["answer"] == previous["answer"]
+    assert result["sources"] == ["lease-12"]
+    assert result["query"] == "And what about the deposit?"
+    assert result["retrieval_empty"] is True
+    assert previous["answer"] == "The tenant must give thirty days notice."
+
+
+def test_passages_replace_the_shown_answer() -> None:
+    """A follow-up that retrieved passages replaces the answer on screen."""
+    previous = {"query": "old", "answer": "old answer", "sources": ["a"]}
+
+    result = shown_answer(
+        previous,
+        query="new",
+        answer="new answer",
+        sources=["b"],
+    )
+
+    assert result == {
+        "query": "new",
+        "answer": "new answer",
+        "sources": ["b"],
+        "retrieval_empty": False,
+    }

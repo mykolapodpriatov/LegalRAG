@@ -57,9 +57,13 @@ whatever a model happened to do that day.
 Term normalization is offline in `src/normalize.py` (casefold and strip
 punctuation, or a caller-supplied map). CI does not download Legal-BERT.
 
+Documents are loaded through a `DocumentParser`. The default is the directory
+reader in `src/ingestion.py`. unstructured.io and LlamaParse are not in
+`requirements.txt`.
+
 ## Roadmap (planned)
 - Legal entity extraction
-- Richer document parsing (unstructured.io / LlamaParse)
+- Richer document parsing behind that parser seam
 - Automated quality evaluation with an LLM judge (faithfulness, answer
   relevance) on top of the retrieval measurement above
 

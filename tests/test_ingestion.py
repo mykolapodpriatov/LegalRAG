@@ -47,6 +47,38 @@ def test_path_is_a_file_raises_not_a_directory(tmp_path) -> None:
         load_documents(str(file_path))
 
 
+def test_fake_parser_pages_reach_the_index_unchanged(tmp_path) -> None:
+    """A double's pages are what the index stores. The directory is not re-read."""
+    import sys
+
+    from llama_index.core.embeddings import MockEmbedding
+
+    from src.retrieval import build_index
+
+    decoy = tmp_path / "decoy.txt"
+    decoy.write_text("this file must not be indexed", encoding="utf-8")
+    page = "Article 4. Rent is due on the first."
+
+    class _Pages:
+        def parse(self, data_dir: str):
+            assert data_dir == str(tmp_path)
+            return [Document(text=page)]
+
+    docs = load_documents(str(tmp_path), parser=_Pages())
+    assert [doc.text for doc in docs] == [page]
+
+    nodes = chunk_documents(docs)
+    assert [node.get_content() for node in nodes] == [page]
+    index = build_index(nodes, embed_model=MockEmbedding(embed_dim=32))
+    # Qdrant is the store. The query path is what must return the page as written.
+    hits = index.as_retriever(similarity_top_k=5).retrieve(page)
+    stored = [hit.node.get_content() for hit in hits]
+    assert stored == [page]
+    assert "this file must not be indexed" not in " ".join(stored)
+    assert "unstructured" not in sys.modules
+    assert "llama_parse" not in sys.modules
+
+
 def test_chunk_documents_splits_long_doc_with_overlap() -> None:
     """A long document yields multiple chunks with real overlap between them."""
     sentences = [
